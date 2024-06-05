@@ -6,9 +6,9 @@ in http entrypoint we have some features that can be used to develop a http base
 * middlewares
 
 ### Filters
-to use filters on zord you need to declare a new filters struct and par it in request constructor in the desired handler, after that you need to map the allowed filters and data to be filtered on request Validate function.
-Example:
+to use filters on zord you need to declare a new filters struct and parse it in request constructor in the desired handler, after that you need to map the allowed filters and data to be filtered on request Validate function.
 
+Parse Example on validate function:
 ``` golang
 r.Filters.Parse(
 	map[string]string{
@@ -22,6 +22,38 @@ r.Filters.Parse(
 	},
 )
 ```
+
+Getting query params and parsing to request data on handler example:
+```golang
+func (hs *DummyHandlers) HandleListDummy(context echo.Context) error {
+	s := dummyList.NewService(
+		hs.logger,
+		hs.DummyRepository,
+		pagination.NewPaginationProvider[dummy.Dummy](hs.DummyRepository),
+	)
+
+	data := new(dummyList.Data)
+	bindErr := echo.QueryParamsBinder(context).
+		String("client_id", &data.ClientID).
+		BindErrors()
+
+	if bindErr != nil {
+		s.CustomError(http.StatusBadRequest, bindErr)
+		return context.JSON(http.StatusBadRequest, s.Error)
+	}
+
+	s.Execute(
+		dummyList.NewRequest(data),
+	)
+
+	response, err := s.GetResponse()
+	if err != nil {
+		return context.JSON(err.Status, err)
+	}
+	return context.JSON(http.StatusOK, response)
+}
+```
+
 All possible filters types is mapped in internal/application/providers/filters
 
 ### Routes map
