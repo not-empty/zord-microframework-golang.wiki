@@ -86,8 +86,19 @@ We have a DI lib based on golang interface cast, it is called registry and is in
 The registry provider is made on cmd/base_setup.go and there is some examples about how to use it
 the registry pkg is acessible in all handlers, if you need use the pkg just inject in service constructor (aways type this libs as an interface inside service constructor).
 
-Service constructor example:
+Providing on registry:
+```golang
+l := logger.NewLogger(
+	conf.ReadConfig("ENVIRONMENT"),
+	conf.ReadConfig("APP"),
+	conf.ReadConfig("VERSION"),
+)
+l.Boot()
 
+Reg.Provide("logger", l)
+```
+
+Service constructor example:
 ```golang
 type Service struct {
 	services.BaseService
